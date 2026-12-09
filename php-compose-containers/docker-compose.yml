@@ -1,0 +1,34 @@
+services:
+  webapp:
+    build:
+      context: ./services/webapp
+    container_name: php-compose-webapp
+    ports:
+      - "8000:80"
+    volumes:
+      - ./services/webapp/src:/var/www/html
+    env_file:
+      - config.env
+    restart: unless-stopped
+    depends_on:
+      - db
+      
+  db:
+    image: mariadb:12.3.4-ubi
+    container_name: php-compose-db
+    ports:
+      - "3306:3306"
+    volumes:
+      - mariadb_data:/var/lib/mysql
+      - ./services/webapp/init:/docker-entrypoint-initdb.d:ro
+    env_file:
+      - config.env
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  mariadb_data:

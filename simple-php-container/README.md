@@ -2,6 +2,8 @@
 
 An example for running a PHP app using Docker.
 
+## Setup
+
 1. Build the image.
 
 ```bash
